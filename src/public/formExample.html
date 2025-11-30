@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Simple User Registration</title>
+  <style>
+    :root{font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;}
+    body{background:#f5f7fb;margin:0;display:flex;align-items:center;justify-content:center;height:100vh}
+    .card{background:#fff;padding:28px;border-radius:12px;box-shadow:0 6px 20px rgba(23,32,51,0.08);width:100%;max-width:520px}
+    h1{margin:0 0 12px;font-size:20px}
+    p.lead{margin:0 0 20px;color:#556}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    label{display:block;font-size:13px;margin-bottom:6px;color:#334}
+    input, textarea, select{width:100%;padding:10px 12px;border:1px solid #d6dbe6;border-radius:8px;font-size:14px}
+    textarea{resize:vertical;min-height:84px}
+    .full{grid-column:1 / -1}
+    .actions{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
+    button{background:#2563eb;color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:600;cursor:pointer}
+    button[disabled]{opacity:.6;cursor:not-allowed}
+    .note{font-size:13px;color:#667}
+    .error{color:#b91c1c;font-size:13px;margin-top:6px}
+    pre{background:#0b1220;color:#9be4ff;padding:12px;border-radius:8px;overflow:auto}
+  </style>
+</head>
+<body>
+  <main class="card" role="main">
+    <h1>User Registration</h1>
+    <p class="lead">Create an account — all fields marked with * are required.</p>
+
+    <form id="regForm" novalidate>
+      <div class="grid">
+        <div>
+          <label for="firstName">First name *</label>
+          <input id="firstName" name="firstName" type="text" required autocomplete="given-name" />
+        </div>
+
+        <div>
+          <label for="lastName">Last name *</label>
+          <input id="lastName" name="lastName" type="text" required autocomplete="family-name" />
+        </div>
+
+        <div class="full">
+          <label for="email">Email address *</label>
+          <input id="email" name="email" type="email" required autocomplete="email" />
+        </div>
+
+        <div>
+          <label for="phone">Phone number *</label>
+          <input id="phone" name="phone" type="tel" required pattern="^\\+?[0-9\s\-()]{7,20}$" placeholder="e.g. +62 812-3456-789" />
+        </div>
+
+        <div class="full">
+          <label for="address">Street address *</label>
+          <input id="address" name="address" type="text" required autocomplete="street-address" />
+        </div>
+
+        <div>
+          <label for="city">City *</label>
+          <input id="city" name="city" type="text" required autocomplete="address-level2" />
+        </div>
+
+        <div>
+          <label for="state">State / Province</label>
+          <input id="state" name="state" type="text" autocomplete="address-level1" />
+        </div>
+
+        <div>
+          <label for="zip">ZIP / Postal code</label>
+          <input id="zip" name="zip" type="text" inputmode="numeric" />
+        </div>
+
+        <div class="full">
+          <label for="password">Password *</label>
+          <input id="password" name="password" type="password" required minlength="8" autocomplete="new-password" />
+        </div>
+
+        <div class="full">
+          <label for="confirm">Confirm password *</label>
+          <input id="confirm" name="confirm" type="password" required minlength="8" autocomplete="new-password" />
+        </div>
+
+        <div class="full">
+          <label for="notes">Additional notes (optional)</label>
+          <textarea id="notes" name="notes" placeholder="Optional extra info"></textarea>
+        </div>
+      </div>
+
+      <div class="actions">
+        <div class="note">By registering you agree to our <a href="#">terms</a>.</div>
+        <div>
+          <button type="submit">Register</button>
+        </div>
+      </div>
+
+      <p id="formMsg" class="error" aria-live="polite" style="display:none"></p>
+    </form>
+
+    <!-- Demo area: displays submitted data as JSON (client-side only) -->
+    <section style="margin-top:18px;display:none" id="resultArea">
+      <h2 style="font-size:15px;margin:0 0 8px">Submitted data (demo)</h2>
+      <pre id="resultJSON">{}</pre>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById('regForm');
+    const msg = document.getElementById('formMsg');
+    const resultArea = document.getElementById('resultArea');
+    const resultJSON = document.getElementById('resultJSON');
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      msg.style.display = 'none';
+      msg.textContent = '';
+
+      // built-in validation
+      if (!form.checkValidity()) {
+        msg.style.display = '';
+        msg.textContent = 'Please fill out the required fields correctly.';
+        return;
+      }
+
+      const data = Object.fromEntries(new FormData(form).entries());
+
+      // simple password match check
+      if (data.password !== data.confirm) {
+        msg.style.display = '';
+        msg.textContent = 'Passwords do not match.';
+        return;
+      }
+
+      // In a real app: send `data` to your server here (fetch / XMLHttpRequest).
+      // For demo this will just show the JSON result area.
+      resultJSON.textContent = JSON.stringify(data, null, 2);
+      resultArea.style.display = 'block';
+
+      // Clear passwords for safety on the client demo
+      form.password.value = '';
+      form.confirm.value = '';
+
+      // Friendly success text
+      msg.style.display = '';
+      msg.style.color = 'green';
+      msg.textContent = 'Registration successful (demo). In production the data would be sent to the server.';
+
+      // reset color after a moment (keeps aria-live announcement)
+      setTimeout(()=> msg.style.color = '#b91c1c', 2000);
+    });
+  </script>
+</body>
+</html>
